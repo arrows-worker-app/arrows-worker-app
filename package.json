@@ -1,0 +1,1 @@
+{"description":"株式会社アローズ ワーカー窓口 フォーム＋予約集計・管理画面","engines":{"node":">=20"},"main":"server.js","name":"arrows-worker-app","private":true,"scripts":{"start":"node server.js"},"version":"1.0.0"}

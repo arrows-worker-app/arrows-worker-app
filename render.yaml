@@ -1,0 +1,12 @@
+services:
+  - type: web
+    name: arrows-worker-app
+    env: node
+    buildCommand: ""
+    startCommand: node server.js
+    plan: free
+    envVars:
+      - key: ADMIN_USER
+        value: admin
+      - key: ADMIN_PASS
+        sync: false

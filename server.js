@@ -395,7 +395,8 @@ function adminPage(data, paydayParam) {
   const workers = data.workers.slice().reverse().map((w) => `
     <tr><td>${esc(w.name)}</td><td>${esc(w.kana)}</td><td>${esc(w.phone)}</td><td>${esc(w.birth)}</td>
     <td>${esc(w.area)}</td><td>${esc((w.days || []).join('・'))}</td><td>${esc((w.works || []).join('・'))}</td>
-    <td>${esc(w.exp || '')}</td><td>${esc(w.note || '')}</td><td class="small">${esc(w.createdAt || '')}</td></tr>`).join('');
+    <td>${esc(w.exp || '')}</td><td>${esc(w.note || '')}</td><td class="small">${esc(w.createdAt || '')}</td>
+    <td><form class="inline" method="post" action="/admin/worker/delete" onsubmit="return confirm('この登録を削除しますか？')"><input type="hidden" name="id" value="${esc(w.id)}"><button type="submit">削除</button></form></td></tr>`).join('');
   const jobs = data.jobs.map((j) => `
     <tr><td>${esc(j.dateLabel)}</td><td>${esc(j.site)}</td><td>${esc(j.work)}</td><td>${esc(j.hours || '—')}</td>
     <td>あと${esc(j.remaining)}名</td><td>${j.open ? '掲載中' : '取り下げ'}</td>
@@ -418,8 +419,8 @@ function adminPage(data, paydayParam) {
     </div>
     <div class="card">
       <h2 style="margin-top:0;font-size:16px">ワーカー登録一覧（${data.workers.length}件）</h2>
-      <table><tr><th>氏名</th><th>フリガナ</th><th>携帯電話</th><th>生年月日</th><th>希望エリア</th><th>曜日</th><th>希望の作業</th><th>経験</th><th>連絡事項</th><th>登録日時</th></tr>
-      ${workers || '<tr><td colspan="10" class="small">登録はまだありません。</td></tr>'}</table>
+      <table><tr><th>氏名</th><th>フリガナ</th><th>携帯電話</th><th>生年月日</th><th>希望エリア</th><th>曜日</th><th>希望の作業</th><th>経験</th><th>連絡事項</th><th>登録日時</th><th>操作</th></tr>
+      ${workers || '<tr><td colspan="11" class="small">登録はまだありません。</td></tr>'}</table>
     </div>
     <div class="card">
       <h2 style="margin-top:0;font-size:16px">募集中の仕事（掲載管理）</h2>
@@ -531,6 +532,12 @@ const server = http.createServer(async (req, res) => {
         data.reservations = data.reservations.filter((x) => x.id !== f.get('id'));
         saveData(data);
         return redirect(res, '/admin?payday=' + (r ? r.payday : ''));
+      }
+      if (req.method === 'POST' && p === '/admin/worker/delete') {
+        const f = await readBody(req);
+        data.workers = data.workers.filter((x) => x.id !== f.get('id'));
+        saveData(data);
+        return redirect(res, '/admin');
       }
       if (req.method === 'POST' && p === '/admin/job/add') {
         const f = await readBody(req);
